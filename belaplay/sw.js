@@ -1,4 +1,4 @@
-const CACHE_NAME = 'belaplay-cache-v157';  
+const CACHE_NAME = 'belaplay-cache-v158';  
 const ASSETS_INICIAIS = [
   './',
   './index.html',
