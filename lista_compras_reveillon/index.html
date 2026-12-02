@@ -79,7 +79,7 @@
 
       <!-- Aviso do modo lote -->
       <div id="batchBanner" class="hidden mt-2.5 px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs flex items-center justify-between gap-2">
-        <span><strong>Modo em lote:</strong> toque nos itens ou em <em>Selecionar categoria</em> para atribuir juntos.</span>
+        <span><strong>Modo em lote:</strong> toque nos itens ou em <em>Selecionar cat.</em> para atribuir juntos.</span>
         <button id="btnExitBatchBanner" type="button" class="shrink-0 font-bold underline hover:text-indigo-950">Sair</button>
       </div>
 
@@ -135,7 +135,7 @@
     <!-- Rodapé -->
     <footer class="pt-6 pb-8 text-center space-y-3">
       <p class="text-xs text-slate-400">
-        Dica: use <strong>Lote</strong> para dividir vários itens de uma vez antes de ir ao mercado, e marque o quadradinho quando colocar no carrinho.
+        V. 1.1 (G)<br>Dica: toque no <strong>lápis</strong> para editar ou excluir um item, ou use <strong>Lote</strong> para dividir vários itens de uma vez.
       </p>
       <button id="btnOpenReset" type="button"
         class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition">
@@ -209,6 +209,54 @@
     </div>
   </div>
 
+  <!-- Modal: Editar / Excluir Item -->
+  <div id="editModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4 modal-backdrop">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl p-5 modal-panel max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-slate-900">Editar item</h3>
+        <button type="button" data-close-modal="editModal" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="editForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Categoria</label>
+          <select id="editCategory" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-emerald-500"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Item *</label>
+          <input id="editName" type="text" required
+            class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Quantidade</label>
+          <input id="editQty" type="text" placeholder="Ex: 15 unidades"
+            class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Observações</label>
+          <input id="editObs" type="text" placeholder="Opcional"
+            class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div class="pt-2 flex gap-2">
+          <button type="button" data-close-modal="editModal" class="flex-1 py-2.5 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Cancelar</button>
+          <button type="submit" class="flex-1 py-2.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition">Salvar</button>
+        </div>
+      </form>
+      <div class="mt-4 pt-3 border-t border-slate-100">
+        <button id="btnDeleteItem" type="button"
+          class="w-full py-2.5 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+          </svg>
+          Excluir este item da lista
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Adicionar Item Extra -->
   <div id="addModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4 modal-backdrop">
     <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl p-5 modal-panel max-h-[90vh] overflow-y-auto">
@@ -256,19 +304,24 @@
   <div id="resetModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4 modal-backdrop">
     <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl p-5 modal-panel">
       <div class="flex items-center justify-between mb-2">
-        <h3 class="text-base font-bold text-slate-900">Desmarcar lista</h3>
+        <h3 class="text-base font-bold text-slate-900">Desmarcar ou restaurar</h3>
         <button type="button" data-close-modal="resetModal" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
-      <p class="text-xs text-slate-500 mb-4">Escolha o que deseja limpar para todos os viajantes:</p>
+      <p class="text-xs text-slate-500 mb-4">Escolha o que deseja fazer para todos os viajantes:</p>
       <div class="space-y-2">
         <button id="btnResetChecksOnly" type="button"
           class="w-full py-2.5 px-3 text-left text-sm font-semibold text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
           Desmarcar só compras
           <span class="block text-[11px] font-normal text-slate-500">Mantém os responsáveis já divididos</span>
+        </button>
+        <button id="btnRestoreDefaults" type="button"
+          class="w-full py-2.5 px-3 text-left text-sm font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 rounded-xl transition">
+          Restaurar itens originais
+          <span class="block text-[11px] font-normal text-amber-700/80">Desfaz edições e traz de volta itens originais excluídos</span>
         </button>
         <button id="btnResetAll" type="button"
           class="w-full py-2.5 px-3 text-left text-sm font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-xl transition">
@@ -327,7 +380,7 @@
       { id: "temperos", name: "8. Temperos, Óleos e Apoio de Cozinha", icon: "🧂" }
     ];
 
-    // Todos os 65 itens do PDF
+    // Todos os 65 itens originais do PDF
     const DEFAULT_ITEMS = [
       // 1. Açougue e Carnes (8)
       { id: "i01", cat: "acougue", name: "Carne para parmegiana", qty: "3 kg", obs: "Contrafilé, alcatra ou patinho em bifes" },
@@ -414,16 +467,17 @@
     // =========================================================================
     // ESTADO DA APLICAÇÃO
     // =========================================================================
-    const LOCAL_KEY = "lista_reveillon_v4_cache";
+    const LOCAL_KEY = "lista_reveillon_v5_cache";
     let db = null;
     let statusMap = {};
     let customItems = {};
+    let itemOverrides = {}; // { [defaultId]: { cat, name, qty, obs, deleted?: true } }
     let filterStatus = "all"; // "all" | "pending" | "done"
     let filterPerson = "all"; // "all" | "__none__" | personName
     let searchTerm = "";
 
-    // Estado de atribuição (individual ou lote)
     let activeAssignItemId = null;
+    let activeEditItemId = null;
     let batchMode = false;
     let batchAssignActive = false;
     let selectedIds = new Set();
@@ -434,11 +488,12 @@
       const cached = JSON.parse(localStorage.getItem(LOCAL_KEY) || "{}");
       if (cached.statusMap) statusMap = cached.statusMap;
       if (cached.customItems) customItems = cached.customItems;
+      if (cached.itemOverrides) itemOverrides = cached.itemOverrides;
     } catch (_) {}
 
     function saveLocalCache() {
       try {
-        localStorage.setItem(LOCAL_KEY, JSON.stringify({ statusMap, customItems }));
+        localStorage.setItem(LOCAL_KEY, JSON.stringify({ statusMap, customItems, itemOverrides }));
       } catch (_) {}
     }
 
@@ -475,8 +530,25 @@
     }
 
     function getAllItems() {
-      const extras = Object.values(customItems || {});
-      return [...DEFAULT_ITEMS, ...extras];
+      const defaults = [];
+      DEFAULT_ITEMS.forEach((base) => {
+        const ov = itemOverrides[base.id];
+        if (ov && ov.deleted) return;
+        if (ov) {
+          defaults.push({
+            id: base.id,
+            cat: ov.cat || base.cat,
+            name: ov.name ?? base.name,
+            qty: ov.qty ?? base.qty,
+            obs: ov.obs ?? base.obs,
+            isCustom: false
+          });
+        } else {
+          defaults.push({ ...base, isCustom: false });
+        }
+      });
+      const extras = Object.values(customItems || {}).map((item) => ({ ...item, isCustom: true }));
+      return [...defaults, ...extras];
     }
 
     function getItemState(itemId) {
@@ -535,6 +607,15 @@
           render();
         }, (err) => {
           console.error("Erro ao ler itens extras:", err);
+          setSyncBadge("offline");
+        });
+
+        onValue(ref(db, "listaReveillon/itemOverrides"), (snap) => {
+          itemOverrides = snap.val() || {};
+          saveLocalCache();
+          render();
+        }, (err) => {
+          console.error("Erro ao ler edições:", err);
           setSyncBadge("offline");
         });
       } catch (err) {
@@ -611,19 +692,70 @@
           setSyncBadge("offline");
         });
       }
+      showToast("Item adicionado!");
     }
 
-    function deleteCustomItem(itemId) {
-      if (!confirm("Remover este item extra da lista?")) return;
-      delete customItems[itemId];
-      delete statusMap[itemId];
-      selectedIds.delete(itemId);
-      saveLocalCache();
-      render();
-      if (db) {
-        remove(ref(db, `listaReveillon/customItems/${itemId}`)).catch(console.error);
-        remove(ref(db, `listaReveillon/status/${itemId}`)).catch(console.error);
+    function saveItemEdit(itemId, { cat, name, qty, obs }) {
+      const cleanName = name.trim();
+      const cleanQty = (qty || "").trim() || "1 un.";
+      const cleanObs = (obs || "").trim();
+
+      if (customItems[itemId]) {
+        const updated = { ...customItems[itemId], cat, name: cleanName, qty: cleanQty, obs: cleanObs, isCustom: true };
+        customItems[itemId] = updated;
+        saveLocalCache();
+        render();
+        if (db) {
+          set(ref(db, `listaReveillon/customItems/${itemId}`), updated).catch((err) => {
+            console.error("Erro ao editar item extra:", err);
+            setSyncBadge("offline");
+          });
+        }
+      } else {
+        const ov = { cat, name: cleanName, qty: cleanQty, obs: cleanObs };
+        itemOverrides[itemId] = ov;
+        saveLocalCache();
+        render();
+        if (db) {
+          set(ref(db, `listaReveillon/itemOverrides/${itemId}`), ov).catch((err) => {
+            console.error("Erro ao editar item:", err);
+            setSyncBadge("offline");
+          });
+        }
       }
+      showToast("Item atualizado!");
+    }
+
+    function deleteAnyItem(itemId) {
+      const item = getAllItems().find((i) => i.id === itemId);
+      if (!item) return;
+      if (!confirm(`Excluir "${item.name}" da lista para todos?`)) return;
+
+      selectedIds.delete(itemId);
+      delete statusMap[itemId];
+
+      if (customItems[itemId]) {
+        delete customItems[itemId];
+        saveLocalCache();
+        render();
+        if (db) {
+          const updates = {};
+          updates[`listaReveillon/customItems/${itemId}`] = null;
+          updates[`listaReveillon/status/${itemId}`] = null;
+          update(ref(db), updates).catch(console.error);
+        }
+      } else {
+        itemOverrides[itemId] = { deleted: true };
+        saveLocalCache();
+        render();
+        if (db) {
+          const updates = {};
+          updates[`listaReveillon/itemOverrides/${itemId}`] = { deleted: true };
+          updates[`listaReveillon/status/${itemId}`] = null;
+          update(ref(db), updates).catch(console.error);
+        }
+      }
+      showToast("Item excluído da lista");
     }
 
     function resetChecksOnly() {
@@ -638,6 +770,16 @@
       if (db) {
         set(ref(db, "listaReveillon/status"), statusMap).catch(console.error);
       }
+    }
+
+    function restoreDefaultItems() {
+      itemOverrides = {};
+      saveLocalCache();
+      render();
+      if (db) {
+        remove(ref(db, "listaReveillon/itemOverrides")).catch(console.error);
+      }
+      showToast("Itens originais restaurados!");
     }
 
     function resetAllStatus() {
@@ -691,7 +833,6 @@
       let doneCount = 0;
       let unassignedCount = 0;
 
-      // Contabiliza progresso geral e APENAS pessoas com itens atribuídos
       const personStats = {};
       allItems.forEach((item) => {
         const st = getItemState(item.id);
@@ -705,12 +846,10 @@
         }
       });
 
-      // Se a pessoa filtrada não tem mais itens, volta para "Todos"
       if (filterPerson !== "all" && filterPerson !== "__none__" && !personStats[filterPerson]) {
         filterPerson = "all";
       }
 
-      // Ordena pessoas designadas: primeiro na ordem de SUGGESTED_PEOPLE, depois extras em ordem alfabética
       const assignedPeople = Object.keys(personStats).sort((a, b) => {
         const ia = SUGGESTED_PEOPLE.indexOf(a);
         const ib = SUGGESTED_PEOPLE.indexOf(b);
@@ -720,13 +859,11 @@
         return a.localeCompare(b, "pt-BR");
       });
 
-      // Atualiza barra de progresso
       const pct = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
       document.getElementById("progressLabel").textContent = `${doneCount} de ${totalCount} comprados`;
       document.getElementById("progressPercent").textContent = `${pct}%`;
       document.getElementById("progressBar").style.width = `${pct}%`;
 
-      // Atualiza botões de status
       document.querySelectorAll(".status-btn").forEach((btn) => {
         const active = btn.dataset.status === filterStatus;
         btn.className = active
@@ -734,7 +871,6 @@
           : "status-btn flex-1 py-1.5 text-xs font-semibold rounded-lg border bg-white text-slate-600 border-slate-200 hover:bg-slate-50 transition";
       });
 
-      // Renderiza chips de filtro por pessoa (SOMENTE designados)
       const personContainer = document.getElementById("personFilters");
       let chipsHtml = `
         <button type="button" data-person="all"
@@ -773,7 +909,6 @@
 
       personContainer.innerHTML = chipsHtml;
 
-      // Filtra itens e renderiza categorias
       const q = normalizeText(searchTerm);
       const listContainer = document.getElementById("listContainer");
       let html = "";
@@ -843,8 +978,8 @@
               `;
             }
           } else {
-            if (st.assignee) {
-              rightControlHtml = `
+            const assignBtn = st.assignee
+              ? `
                 <button type="button" data-assign="${escapeHtml(item.id)}"
                   class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition active:scale-95 ${
                     st.checked
@@ -855,18 +990,27 @@
                     ? `<svg class="w-3 h-3 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`
                     : `<span class="w-1.5 h-1.5 rounded-full ${pal.dot} shrink-0"></span>`
                   }
-                  <span class="max-w-[110px] truncate">${escapeHtml(st.assignee)}</span>
+                  <span class="max-w-[100px] truncate">${escapeHtml(st.assignee)}</span>
                 </button>
-              `;
-            } else {
-              rightControlHtml = `
+              `
+              : `
                 <button type="button" data-assign="${escapeHtml(item.id)}"
                   class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-dashed border-slate-300 text-slate-500 hover:border-emerald-400 hover:text-emerald-700 hover:bg-emerald-50/50 transition active:scale-95"
                   title="Definir responsável">
                   + Quem?
                 </button>
               `;
-            }
+
+            const editBtn = `
+              <button type="button" data-edit="${escapeHtml(item.id)}" title="Editar ou excluir item"
+                class="p-1.5 text-slate-300 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition active:scale-95">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+                </svg>
+              </button>
+            `;
+
+            rightControlHtml = assignBtn + editBtn;
           }
 
           const checkboxHtml = batchMode
@@ -900,16 +1044,8 @@
                 </div>
                 ${item.obs ? `<p class="item-meta text-xs text-slate-500 mt-0.5 leading-relaxed">${escapeHtml(item.obs)}</p>` : ""}
               </div>
-              <div class="flex items-center gap-1.5 shrink-0 pt-0.5">
+              <div class="flex items-center gap-1 shrink-0 pt-0.5">
                 ${rightControlHtml}
-                ${(!batchMode && item.isCustom) ? `
-                  <button type="button" data-delete="${escapeHtml(item.id)}" title="Remover item extra"
-                    class="p-1 text-slate-300 hover:text-rose-500 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                    </svg>
-                  </button>
-                ` : ""}
               </div>
             </li>
           `;
@@ -992,6 +1128,17 @@
       openModal("assignModal");
     }
 
+    function openEditModal(itemId) {
+      const item = getAllItems().find((i) => i.id === itemId);
+      if (!item) return;
+      activeEditItemId = itemId;
+      document.getElementById("editCategory").value = item.cat;
+      document.getElementById("editName").value = item.name;
+      document.getElementById("editQty").value = item.qty || "";
+      document.getElementById("editObs").value = item.obs || "";
+      openModal("editModal");
+    }
+
     function applyPersonSelection(name) {
       if (batchAssignActive) {
         setBatchAssignee(Array.from(selectedIds), name);
@@ -1001,12 +1148,13 @@
       closeModal("assignModal");
     }
 
-    function populateAddModalSelects() {
-      const catSel = document.getElementById("addCategory");
-      catSel.innerHTML = CATEGORIES.map((c) => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join("");
+    function populateSelects() {
+      const catOptions = CATEGORIES.map((c) => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join("");
+      document.getElementById("addCategory").innerHTML = catOptions;
+      document.getElementById("editCategory").innerHTML = catOptions;
 
-      const assSel = document.getElementById("addAssignee");
-      assSel.innerHTML = `<option value="">Sem responsável por enquanto</option>` +
+      document.getElementById("addAssignee").innerHTML =
+        `<option value="">Sem responsável por enquanto</option>` +
         SUGGESTED_PEOPLE.map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
     }
 
@@ -1021,10 +1169,10 @@
         return;
       }
 
-      const delBtn = e.target.closest("[data-delete]");
-      if (delBtn && !batchMode) {
+      const editBtn = e.target.closest("[data-edit]");
+      if (editBtn && !batchMode) {
         e.stopPropagation();
-        deleteCustomItem(delBtn.dataset.delete);
+        openEditModal(editBtn.dataset.edit);
         return;
       }
 
@@ -1112,6 +1260,28 @@
       applyPersonSelection("");
     });
 
+    // Modal Editar / Excluir
+    document.getElementById("editForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!activeEditItemId) return;
+      const name = document.getElementById("editName").value.trim();
+      if (!name) return;
+      saveItemEdit(activeEditItemId, {
+        cat: document.getElementById("editCategory").value,
+        name,
+        qty: document.getElementById("editQty").value,
+        obs: document.getElementById("editObs").value
+      });
+      closeModal("editModal");
+    });
+
+    document.getElementById("btnDeleteItem").addEventListener("click", () => {
+      if (!activeEditItemId) return;
+      const id = activeEditItemId;
+      closeModal("editModal");
+      deleteAnyItem(id);
+    });
+
     // Modal Adicionar Item
     document.getElementById("btnOpenAdd").addEventListener("click", () => {
       document.getElementById("addForm").reset();
@@ -1139,6 +1309,12 @@
       resetChecksOnly();
       closeModal("resetModal");
     });
+    document.getElementById("btnRestoreDefaults").addEventListener("click", () => {
+      if (confirm("Restaurar todos os 65 itens originais do PDF (desfazendo edições e exclusões)?")) {
+        restoreDefaultItems();
+        closeModal("resetModal");
+      }
+    });
     document.getElementById("btnResetAll").addEventListener("click", () => {
       if (confirm("Tem certeza que deseja zerar todas as compras e remover todos os responsáveis?")) {
         resetAllStatus();
@@ -1150,17 +1326,16 @@
     document.querySelectorAll("[data-close-modal]").forEach((btn) => {
       btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
     });
-    ["assignModal", "addModal", "resetModal"].forEach((id) => {
+    ["assignModal", "editModal", "addModal", "resetModal"].forEach((id) => {
       document.getElementById(id).addEventListener("click", (e) => {
         if (e.target.id === id) closeModal(id);
       });
     });
 
     // Inicialização
-    populateAddModalSelects();
+    populateSelects();
     render();
     initFirebase();
   </script>
-    (G) v. 1.0
 </body>
 </html>
