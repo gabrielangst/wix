@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Compras — Réveillon</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonte Inter para máxima legibilidade no celular -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        champagne: {
+                            50: '#fdfbf7',
+                            100: '#faf4e6',
+                            200: '#f3e5c3',
+                            500: '#d4a33b',
+                            600: '#b88625',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen pb-24 selection:bg-amber-200 selection:text-slate-900">
+
+    <!-- Cabeçalho Principal -->
+    <header class="bg-slate-900 text-white pt-6 pb-8 px-4 rounded-b-3xl shadow-md">
+        <div class="max-w-2xl mx-auto">
+            <div class="flex items-start justify-between gap-3 mb-2">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl" aria-hidden="true">✨</span>
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Lista de Compras — Réveillon</h1>
+                    </div>
+                    <p class="text-slate-300 text-sm mt-0.5 font-medium">11 Adultos e 7 Crianças</p>
+                </div>
+                <!-- Indicador discreto de status do Firebase -->
+                <div id="sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 shrink-0 mt-0.5 transition-colors">
+                    <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span id="sync-text">Conectando...</span>
+                </div>
+            </div>
+
+            <!-- Aviso sutil caso o Firebase retorne erro de permissão -->
+            <div id="permission-warning" class="hidden mt-3 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-200 text-xs leading-relaxed">
+                <strong>Modo local ativo:</strong> o banco de dados bloqueou o acesso por regra de permissão. Verifique as regras do Realtime Database no Firebase Console.
+            </div>
+
+            <!-- Barra de Progresso Geral -->
+            <div class="mt-5 bg-slate-800/80 rounded-2xl p-3.5 border border-slate-700/60">
+                <div class="flex items-center justify-between text-xs sm:text-sm mb-2">
+                    <span id="progress-label" class="font-medium text-slate-200">0 de 65 itens comprados</span>
+                    <span id="progress-percent" class="font-bold text-amber-300">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-700 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-2xl mx-auto px-3 sm:px-4 -mt-4 space-y-4">
+
+        <!-- Card Expansível: Resumo do Cardápio (fechado por padrão) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <button id="menu-toggle-btn" type="button" aria-expanded="false" class="w-full flex items-center justify-between p-4 text-left hover:bg-slate-50 active:bg-slate-100 transition-colors">
+                <div class="flex items-center gap-2.5">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-amber-50 text-amber-600 text-base border border-amber-100">📋</span>
+                    <div>
+                        <h2 class="text-sm sm:text-base font-semibold text-slate-800">Resumo do Cardápio</h2>
+                        <p class="text-xs text-slate-500">Toque para consultar as refeições no mercado</p>
+                    </div>
+                </div>
+                <svg id="menu-chevron" class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+            </button>
+            <div id="menu-content" class="hidden border-t border-slate-100 px-4 py-3.5 bg-champagne-50/60 space-y-3 text-sm text-slate-700">
+                <div>
+                    <span class="font-semibold text-slate-900">☕ Cafés da manhã (3 dias):</span>
+                    <span>Bolo caseiro, pão com requeijão/manteiga, frutas, panqueca/waffle, leite, tapioca, misto quente e suco de laranja.</span>
+                </div>
+                <div>
+                    <span class="font-semibold text-slate-900">🍽️ Almoços (3 dias):</span>
+                    <span>(1) Parmegiana + arroz + batata frita + salada; (2) Carne assada + arroz + feijão + farofa + purê + salada; (3) Frango assado + arroz + feijão + farofa + salada.</span>
+                </div>
+                <div>
+                    <span class="font-semibold text-slate-900">🌙 Jantares (2 noites):</span>
+                    <span>(1) Estrogonofe + arroz + batata palha; (2) Hambúrguer de carne + batata frita.</span>
+                </div>
+                <div>
+                    <span class="font-semibold text-slate-900">🥂 Ceia de Réveillon:</span>
+                    <span>Carne assada, chester ou peru, arroz branco, farofa, massa com molho vermelho e salada verde com frutas.</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Barra Fixa de Busca e Filtros -->
+        <section class="sticky top-2 z-20 bg-white/95 backdrop-blur-md rounded-2xl shadow-sm border border-slate-200/90 p-3 space-y-2.5">
+            <!-- Campo de Busca -->
+            <div class="relative">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+                </svg>
+                <input id="search-input" type="text" placeholder="Buscar item, observação ou comprador..." class="w-full pl-10 pr-9 py-2.5 bg-slate-100/80 border border-transparent focus:border-amber-400 focus:bg-white rounded-xl text-sm text-slate-800 placeholder-slate-400 outline-none transition-all">
+                <button id="clear-search-btn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-lg" aria-label="Limpar busca">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Botões de Filtro e Adicionar Item -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl flex-1">
+                    <button type="button" data-filter="all" class="filter-btn flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm">Todos</button>
+                    <button type="button" data-filter="pending" class="filter-btn flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">Faltam</button>
+                    <button type="button" data-filter="done" class="filter-btn flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">Comprados</button>
+                </div>
+                <button id="open-add-modal-btn" type="button" class="shrink-0 inline-flex items-center gap-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-semibold shadow-sm transition-all">
+                    <span>+ Adicionar</span>
+                </button>
+            </div>
+
+            <!-- Filtro "Por pessoa" (aparece automaticamente quando houver pelo menos 1 comprador atribuído) -->
+            <div id="person-filter-bar" class="hidden pt-2 border-t border-slate-100">
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                    <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider shrink-0 mr-1">Por pessoa:</span>
+                    <div id="person-filter-chips" class="flex items-center gap-1.5">
+                        <!-- Renderizado dinamicamente -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Container das Categorias -->
+        <div id="categories-container" class="space-y-3.5">
+            <!-- Renderizado dinamicamente via JS -->
+        </div>
+
+        <!-- Estado Vazio (quando busca/filtro não retorna itens) -->
+        <div id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200/80 p-8 text-center space-y-3">
+            <div class="text-3xl">🛒</div>
+            <div class="space-y-1">
+                <p class="text-sm font-semibold text-slate-800">Nenhum item encontrado</p>
+                <p class="text-xs text-slate-500">Tente limpar a busca ou trocar o filtro selecionado.</p>
+            </div>
+            <button id="reset-filters-btn" type="button" class="inline-flex items-center px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition-colors">
+                Limpar filtros
+            </button>
+        </div>
+
+        <!-- Rodapé Discreto com Desmarcar Tudo -->
+        <footer class="pt-6 pb-4 text-center space-y-3">
+            <p class="text-xs text-slate-400">Lista sincronizada em tempo real para todos os viajantes ✨</p>
+            <button id="open-reset-modal-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>Desmarcar tudo</span>
+            </button>
+        </footer>
+    </main>
+
+    <!-- Modal: Quem Comprou? (Bottom sheet no celular) -->
+    <div id="buyer-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-xl p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                    <h3 class="text-base font-bold text-slate-900">Quem comprou este item?</h3>
+                    <p id="buyer-modal-item-name" class="text-xs text-slate-500 truncate mt-0.5"></p>
+                </div>
+                <button type="button" id="close-buyer-modal-btn" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 shrink-0" aria-label="Fechar">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Botões grandes de seleção rápida (6 nomes sugeridos + outros já usados) -->
+            <div class="space-y-2">
+                <p class="text-xs font-semibold text-slate-500">Toque para selecionar:</p>
+                <div id="buyer-quick-chips" class="grid grid-cols-2 gap-2">
+                    <!-- Preenchido via JS -->
+                </div>
+            </div>
+
+            <!-- Formulário para digitar outro nome se precisar -->
+            <form id="buyer-form" class="space-y-3 pt-2 border-t border-slate-100">
+                <div>
+                    <label for="buyer-name-input" class="block text-xs font-semibold text-slate-600 mb-1">Ou digite outro nome</label>
+                    <input id="buyer-name-input" type="text" maxlength="32" placeholder="Ex: Tia Márcia, João..." class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:border-amber-400 focus:bg-white outline-none">
+                </div>
+                <div class="flex items-center gap-2 pt-1">
+                    <button type="button" id="clear-buyer-btn" class="hidden py-2.5 px-3.5 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs sm:text-sm font-semibold transition-colors">Remover comprador</button>
+                    <button type="button" id="cancel-buyer-modal-btn" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancelar</button>
+                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-sm font-semibold text-white shadow-sm">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Adicionar Item Extra -->
+    <div id="add-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-900">Adicionar item extra</h3>
+                <button type="button" id="close-add-modal-btn" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100" aria-label="Fechar">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <form id="add-item-form" class="space-y-3.5">
+                <div>
+                    <label for="new-item-category" class="block text-xs font-semibold text-slate-600 mb-1">Categoria</label>
+                    <select id="new-item-category" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:border-amber-400 focus:bg-white outline-none">
+                        <!-- Preenchido via JS -->
+                    </select>
+                </div>
+                <div>
+                    <label for="new-item-name" class="block text-xs font-semibold text-slate-600 mb-1">Nome do item *</label>
+                    <input id="new-item-name" type="text" required placeholder="Ex: Carvão, Guardanapo, Espumante..." class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:border-amber-400 focus:bg-white outline-none">
+                </div>
+                <div>
+                    <label for="new-item-qty" class="block text-xs font-semibold text-slate-600 mb-1">Quantidade</label>
+                    <input id="new-item-qty" type="text" placeholder="Ex: 2 unidades, 1 kg..." class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:border-amber-400 focus:bg-white outline-none">
+                </div>
+                <div>
+                    <label for="new-item-obs" class="block text-xs font-semibold text-slate-600 mb-1">Observação (opcional)</label>
+                    <input id="new-item-obs" type="text" placeholder="Ex: Para a virada ou marca preferida" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:border-amber-400 focus:bg-white outline-none">
+                </div>
+                <div class="flex items-center gap-2 pt-2">
+                    <button type="button" id="cancel-add-modal-btn" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancelar</button>
+                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-sm font-semibold text-white shadow-sm">Salvar item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Confirmar Desmarcar Tudo -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl p-5 space-y-4">
+            <div class="space-y-1.5">
+                <h3 class="text-base font-bold text-slate-900">Desmarcar todos os itens?</h3>
+                <p class="text-sm text-slate-600">Isso vai limpar as marcações e os nomes de quem comprou para todo mundo que estiver usando a lista. Os itens extras adicionados serão mantidos.</p>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+                <button type="button" id="cancel-reset-btn" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancelar</button>
+                <button type="button" id="confirm-reset-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-sm font-semibold text-white shadow-sm">Desmarcar tudo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast de feedback discreto -->
+    <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+    <!-- Script Principal (Firebase Realtime Database v10.12.2 + Fallback Local) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getDatabase, ref, onValue, set, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+        // =========================================================================
+        // 1. CONFIGURAÇÃO DO FIREBASE REALTIME DATABASE
+        // =========================================================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyDRnpKrrTZaO9CozKPnCdL-H0wImaFzL28",
+            authDomain: "listacomprasreveillon.firebaseapp.com",
+            databaseURL: "https://listacomprasreveillon-default-rtdb.firebaseio.com",
+            projectId: "listacomprasreveillon",
+            storageBucket: "listacomprasreveillon.firebasestorage.app",
+            messagingSenderId: "324973149697",
+            appId: "1:324973149697:web:039cd35185edac53fe0a00"
+        };
+
+        // =========================================================================
+        // 2. NOMES PRÉ-SUGERIDOS E CORES CONSISTENTES
+        // =========================================================================
+        const SUGGESTED_BUYERS = [
+            'Gabriel e Kamila',
+            'Luiz e Kellyne',
+            'José Carlos e Rita',
+            'Leonardo e Carol',
+            'Jorge e Carla',
+            'Dilcéa'
+        ];
+
+        const SUGGESTED_BUYER_COLORS = {
+            'Gabriel e Kamila': 'bg-sky-50 text-sky-700 border-sky-200',
+            'Luiz e Kellyne': 'bg-violet-50 text-violet-700 border-violet-200',
+            'José Carlos e Rita': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            'Leonardo e Carol': 'bg-rose-50 text-rose-700 border-rose-200',
+            'Jorge e Carla': 'bg-amber-50 text-amber-800 border-amber-200',
+            'Dilcéa': 'bg-indigo-50 text-indigo-700 border-indigo-200'
+        };
+
+        const FALLBACK_COLORS = [
+            'bg-teal-50 text-teal-700 border-teal-200',
+            'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200',
+            'bg-cyan-50 text-cyan-700 border-cyan-200',
+            'bg-orange-50 text-orange-700 border-orange-200'
+        ];
+
+        function getPersonColorClass(name) {
+            if (SUGGESTED_BUYER_COLORS[name]) {
+                return SUGGESTED_BUYER_COLORS[name];
+            }
+            let hash = 0;
+            for (let i = 0; i < name.length; i++) {
+                hash = name.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            return FALLBACK_COLORS[Math.abs(hash) % FALLBACK_COLORS.length];
+        }
+
+        // =========================================================================
+        // 3. DADOS ORIGINAIS DO PDF (8 CATEGORIAS, 65 ITENS)
+        // =========================================================================
+        const CATEGORIES = [
+            { id: 'acougue', icon: '🥩', title: '1. Açougue e Carnes' },
+            { id: 'frios', icon: '🧀', title: '2. Frios e Laticínios' },
+            { id: 'padaria', icon: '🥖', title: '3. Padaria' },
+            { id: 'hortifruti', icon: '🥬', title: '4. Hortifrúti' },
+            { id: 'mercearia', icon: '🛒', title: '5. Mercearia, Grãos e Massas' },
+            { id: 'bebidas', icon: '🥤', title: '6. Bebidas' },
+            { id: 'congelados', icon: '🧊', title: '7. Congelados' },
+            { id: 'temperos', icon: '🧂', title: '8. Temperos, Óleos e Apoio de Cozinha' }
+        ];
+
+        const DEFAULT_ITEMS = [
+            // 1. Açougue e Carnes (8 itens)
+            { id: 'acougue-1', category: 'acougue', name: 'Carne para parmegiana', qty: '3 kg', obs: 'Contrafilé, alcatra ou patinho em bifes' },
+            { id: 'acougue-2', category: 'acougue', name: 'Carne para assar', qty: '6 kg', obs: 'Lagarto, maminha, fraldinha ou alcatra (3 kg almoço + 3 kg Réveillon)' },
+            { id: 'acougue-3', category: 'acougue', name: 'Frango para assar', qty: '4,5 kg', obs: 'Coxa e sobrecoxa ou frango em pedaços' },
+            { id: 'acougue-4', category: 'acougue', name: 'Carne para estrogonofe', qty: '2,5 kg a 3 kg', obs: 'Alcatra, patinho ou filé mignon em tiras (ou peito de frango)' },
+            { id: 'acougue-5', category: 'acougue', name: 'Chester ou Peru', qty: '1 unidade grande', obs: '3,5 kg a 4,5 kg (ceia de Réveillon)' },
+            { id: 'acougue-6', category: 'acougue', name: 'Hambúrguer de carne', qty: '22 a 24 unidades', obs: 'Prontos, ou 3 kg de carne moída (acém/patinho) para fazer caseiro' },
+            { id: 'acougue-7', category: 'acougue', name: 'Bacon em cubos', qty: '600 g', obs: 'Para as 3 farofas' },
+            { id: 'acougue-8', category: 'acougue', name: 'Linguiça calabresa (opcional)', qty: '2 gomos (~400 g)', obs: 'Para incrementar as farofas' },
+
+            // 2. Frios e Laticínios (9 itens)
+            { id: 'frios-1', category: 'frios', name: 'Queijo mussarela fatiado', qty: '2 kg', obs: '1,2 kg cafés/mistos quentes + 800 g parmegiana' },
+            { id: 'frios-2', category: 'frios', name: 'Queijo cheddar ou prato fatiado', qty: '500 g', obs: 'Para os hambúrgueres' },
+            { id: 'frios-3', category: 'frios', name: 'Presunto fatiado', qty: '1 kg', obs: 'Mistos quentes' },
+            { id: 'frios-4', category: 'frios', name: 'Queijo parmesão ralado', qty: '350 g', obs: 'Parmegiana e massa do Réveillon' },
+            { id: 'frios-5', category: 'frios', name: 'Requeijão cremoso', qty: '3 potes (200 g)', obs: 'Cafés da manhã' },
+            { id: 'frios-6', category: 'frios', name: 'Manteiga', qty: '800 g (4 potes de 200 g)', obs: 'Cafés da manhã, purê, farofas, estrogonofe, panquecas e bolos' },
+            { id: 'frios-7', category: 'frios', name: 'Leite', qty: '12 litros (1 caixa)', obs: '9 L para os 3 cafés + 2 a 3 L para purê, panquecas/waffles e bolos' },
+            { id: 'frios-8', category: 'frios', name: 'Creme de leite', qty: '6 caixinhas (200 g)', obs: 'Estrogonofe' },
+            { id: 'frios-9', category: 'frios', name: 'Ovos', qty: '3 dúzias', obs: 'Ou 1 cartela de 30 + 1 dúzia (empanar, panquecas, bolos e farofa)' },
+
+            // 3. Padaria (4 itens)
+            { id: 'padaria-1', category: 'padaria', name: 'Pão francês', qty: '45 unidades', obs: 'Média de 15 unidades por dia' },
+            { id: 'padaria-2', category: 'padaria', name: 'Pão de forma', qty: '3 pacotes', obs: 'Mistos quentes' },
+            { id: 'padaria-3', category: 'padaria', name: 'Pão de hambúrguer', qty: '24 unidades', obs: '3 pacotes com 8 ou 6 pacotes com 4' },
+            { id: 'padaria-4', category: 'padaria', name: 'Bolo caseiro (observação)', qty: '2 bolos', obs: 'Ingredientes inclusos na mercearia; se comprar pronto, 2 a 3 unidades' },
+
+            // 4. Hortifrúti (11 itens)
+            { id: 'hortifruti-1', category: 'hortifruti', name: 'Frutas para café da manhã', qty: '9 a 11 kg variados', obs: 'Sugestão: 2 mamões, 1 melancia pq. ou 2 melões, 2 dz. banana, 1,5 kg uva, 1,5 kg maçã' },
+            { id: 'hortifruti-2', category: 'hortifruti', name: 'Frutas para salada de Réveillon', qty: '2 mangas + 2 cx. morango', obs: 'Ou 1 abacaxi / uvas' },
+            { id: 'hortifruti-3', category: 'hortifruti', name: 'Alface (crespa e americana)', qty: '8 pés', obs: '3 almoços, ceia de Réveillon e hambúrguer' },
+            { id: 'hortifruti-4', category: 'hortifruti', name: 'Rúcula ou agrião', qty: '2 maços', obs: 'Salada verde do Réveillon' },
+            { id: 'hortifruti-5', category: 'hortifruti', name: 'Tomate', qty: '4 kg', obs: 'Saladas dos almoços e rodelas para hambúrguer' },
+            { id: 'hortifruti-6', category: 'hortifruti', name: 'Batata inglesa', qty: '3 kg', obs: 'Purê de batata' },
+            { id: 'hortifruti-7', category: 'hortifruti', name: 'Cebola', qty: '2,5 kg', obs: 'Temperos, carnes assadas, farofas, molhos e estrogonofe' },
+            { id: 'hortifruti-8', category: 'hortifruti', name: 'Alho', qty: '4 a 5 cabeças', obs: 'Temperos gerais' },
+            { id: 'hortifruti-9', category: 'hortifruti', name: 'Cheiro-verde (salsinha e cebolinha)', qty: '3 maços', obs: 'Finalização e temperos' },
+            { id: 'hortifruti-10', category: 'hortifruti', name: 'Manjericão fresco', qty: '1 maço', obs: 'Molho vermelho da massa do Réveillon' },
+            { id: 'hortifruti-11', category: 'hortifruti', name: 'Limão', qty: '1,5 kg', obs: 'Tempero do frango, saladas e para acompanhar água com gás' },
+
+            // 5. Mercearia, Grãos e Massas (17 itens)
+            { id: 'mercearia-1', category: 'mercearia', name: 'Arroz branco', qty: '6 kg', obs: '5 refeições com arroz (1 pacote de 5 kg + 1 de 1 kg)' },
+            { id: 'mercearia-2', category: 'mercearia', name: 'Feijão', qty: '2 kg', obs: '2 almoços' },
+            { id: 'mercearia-3', category: 'mercearia', name: 'Macarrão (penne, fusilli ou espaguete)', qty: '1,5 kg', obs: '3 pacotes de 500 g (ceia de Réveillon)' },
+            { id: 'mercearia-4', category: 'mercearia', name: 'Farinha de mandioca ou farofa pronta', qty: '1,5 kg a 2 kg', obs: 'Para as 3 farofas' },
+            { id: 'mercearia-5', category: 'mercearia', name: 'Goma de tapioca hidratada', qty: '2 kg', obs: '4 pacotes de 500 g' },
+            { id: 'mercearia-6', category: 'mercearia', name: 'Farinha de trigo', qty: '2 kg', obs: 'Empanar parmegiana, panquecas/waffles e bolos' },
+            { id: 'mercearia-7', category: 'mercearia', name: 'Farinha de rosca', qty: '500 g', obs: 'Empanar parmegiana' },
+            { id: 'mercearia-8', category: 'mercearia', name: 'Molho de tomate pronto ou passata', qty: '10 sachês/latas (340 g)', obs: 'Parmegiana, massa do Réveillon e estrogonofe' },
+            { id: 'mercearia-9', category: 'mercearia', name: 'Batata palha', qty: '4 pacotes grandes', obs: '~500 g a 600 g no total (estrogonofe)' },
+            { id: 'mercearia-10', category: 'mercearia', name: 'Açúcar', qty: '2 kg', obs: 'Café, bolos e panquecas' },
+            { id: 'mercearia-11', category: 'mercearia', name: 'Fermento químico em pó', qty: '1 pote (100 g)', obs: 'Bolos e panquecas' },
+            { id: 'mercearia-12', category: 'mercearia', name: 'Ketchup', qty: '2 frascos (400 g)', obs: 'Estrogonofe e hambúrguer' },
+            { id: 'mercearia-13', category: 'mercearia', name: 'Mostarda', qty: '1 frasco (200 a 400 g)', obs: 'Estrogonofe e hambúrguer' },
+            { id: 'mercearia-14', category: 'mercearia', name: 'Maionese', qty: '1 pote (500 g)', obs: 'Hambúrguer' },
+            { id: 'mercearia-15', category: 'mercearia', name: 'Champignon em conserva (opcional)', qty: '2 vidros/sachês', obs: 'Estrogonofe' },
+            { id: 'mercearia-16', category: 'mercearia', name: 'Café em pó', qty: '500 g', obs: 'Leve 1 kg se o grupo tomar bastante café ao longo do dia' },
+            { id: 'mercearia-17', category: 'mercearia', name: 'Saborizantes para bolo/panqueca', qty: 'A gosto (opcional)', obs: 'Chocolate em pó, cenoura, fubá, mel ou doce de leite' },
+
+            // 6. Bebidas (8 itens)
+            { id: 'bebidas-1', category: 'bebidas', name: 'Suco de laranja integral', qty: '6 a 7 litros', obs: '3 cafés da manhã (~2 L por manhã)' },
+            { id: 'bebidas-2', category: 'bebidas', name: 'Suco de uva integral', qty: '10,5 litros (7 gf. de 1,5 L)', obs: 'Almoços, jantares (1,5 L/ref.) e Réveillon (3 L)' },
+            { id: 'bebidas-3', category: 'bebidas', name: 'Refrigerante Coca-Cola Zero', qty: '10 litros (5 gf. de 2 L)', obs: 'Almoços, jantares e Réveillon' },
+            { id: 'bebidas-4', category: 'bebidas', name: 'Refrigerante Guaraná Zero', qty: '4 litros (2 gf. de 2 L)', obs: 'Almoços, jantares e Réveillon' },
+            { id: 'bebidas-5', category: 'bebidas', name: 'Refrigerante Coca-Cola normal', qty: '4 litros (2 gf. de 2 L)', obs: 'Almoços, jantares e Réveillon' },
+            { id: 'bebidas-6', category: 'bebidas', name: 'Refrigerante Guaraná normal', qty: '2 litros (1 gf. de 2 L)', obs: 'Ou outro sabor de preferência' },
+            { id: 'bebidas-7', category: 'bebidas', name: 'Água mineral sem gás', qty: '4 a 5 galões de 20 L', obs: 'Ou equivalente em fardos' },
+            { id: 'bebidas-8', category: 'bebidas', name: 'Água com gás', qty: '2 a 3 fardos', obs: 'Para as refeições' },
+
+            // 7. Congelados (2 itens)
+            { id: 'congelados-1', category: 'congelados', name: 'Batata frita congelada', qty: '5 kg a 6 kg', obs: '2,5 a 3 kg para o dia da parmegiana + 2,5 a 3 kg para o hambúrguer' },
+            { id: 'congelados-2', category: 'congelados', name: 'Gelo', qty: '3 a 4 sacos de 5 kg', obs: 'Refeições e virada de ano' },
+
+            // 8. Temperos, Óleos e Apoio de Cozinha (6 itens)
+            { id: 'temperos-1', category: 'temperos', name: 'Óleo de soja, milho ou girassol', qty: '3 a 4 litros', obs: 'Fritura da parmegiana/batatas e refogados (2 L se usar Airfryer)' },
+            { id: 'temperos-2', category: 'temperos', name: 'Azeite de oliva', qty: '1 garrafa (500 ml)', obs: 'Saladas e finalizações' },
+            { id: 'temperos-3', category: 'temperos', name: 'Vinagre', qty: '1 garrafa', obs: 'Saladas e higienização' },
+            { id: 'temperos-4', category: 'temperos', name: 'Sal', qty: '1 kg', obs: 'Temperos gerais' },
+            { id: 'temperos-5', category: 'temperos', name: 'Temperos secos', qty: '1 un. de cada', obs: 'Pimenta-do-reino, orégano, páprica, louro e noz-moscada (purê)' },
+            { id: 'temperos-6', category: 'temperos', name: 'Apoio de cozinha', qty: '1 rolo de cada', obs: 'Papel-alumínio (carnes/chester), papel-toalha (frituras) e papel-filme' }
+        ];
+
+        // =========================================================================
+        // 4. ESTADO DA APLICAÇÃO E CONEXÃO COM REALTIME DATABASE
+        // =========================================================================
+        const LOCAL_STORAGE_KEY = 'reveillon_lista_rtdb_v3';
+
+        let state = {
+            status: {},        // { [itemId]: { checked: boolean, buyer: string | null, updatedAt: number } }
+            customItems: {}    // { [customId]: { id, category, name, qty, obs } }
+        };
+
+        let uiState = {
+            search: '',
+            filter: 'all',     // 'all' | 'pending' | 'done'
+            personFilter: '',  // '' (todos) ou nome exato
+            collapsed: {}      // { [categoryId]: true }
+        };
+
+        let activeBuyerItemId = null;
+        let db = null;
+        let isCloudConnected = false;
+        let hasPermissionError = false;
+
+        // Elementos do DOM
+        const syncBadge = document.getElementById('sync-badge');
+        const syncDot = document.getElementById('sync-dot');
+        const syncText = document.getElementById('sync-text');
+        const permissionWarning = document.getElementById('permission-warning');
+        const progressLabel = document.getElementById('progress-label');
+        const progressPercent = document.getElementById('progress-percent');
+        const progressBar = document.getElementById('progress-bar');
+        const categoriesContainer = document.getElementById('categories-container');
+        const emptyState = document.getElementById('empty-state');
+        const searchInput = document.getElementById('search-input');
+        const clearSearchBtn = document.getElementById('clear-search-btn');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const personFilterBar = document.getElementById('person-filter-bar');
+        const personFilterChips = document.getElementById('person-filter-chips');
+        const toastEl = document.getElementById('toast');
+
+        function setSyncStatus(mode) {
+            if (mode === 'cloud' && !hasPermissionError) {
+                syncBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0 mt-0.5 transition-colors';
+                syncDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                syncText.textContent = 'Sincronizado';
+            } else {
+                syncBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800 text-amber-300 border border-slate-700 shrink-0 mt-0.5 transition-colors';
+                syncDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                syncText.textContent = 'Offline / Local';
+            }
+        }
+
+        function handlePermissionError(err) {
+            const msg = String(err && (err.code || err.message) || '').toLowerCase();
+            if (msg.includes('permission') || msg.includes('denied')) {
+                hasPermissionError = true;
+                permissionWarning.classList.remove('hidden');
+                setSyncStatus('local');
+            }
+        }
+
+        let toastTimer = null;
+        function showToast(message) {
+            toastEl.textContent = message;
+            toastEl.classList.remove('opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.classList.add('opacity-0');
+            }, 2200);
+        }
+
+        function loadLocalCache() {
+            try {
+                const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        state.status = parsed.status || {};
+                        state.customItems = parsed.customItems || {};
+                    }
+                }
+            } catch (err) {
+                console.warn('Cache local indisponível:', err);
+            }
+        }
+
+        function saveLocalCache() {
+            try {
+                window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
+            } catch (err) {
+                console.warn('Erro ao salvar cache local:', err);
+            }
+        }
+
+        function initRealtimeDatabase() {
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getDatabase(app);
+
+                // Monitora conectividade em tempo real (.info/connected)
+                const connectedRef = ref(db, '.info/connected');
+                onValue(connectedRef, (snap) => {
+                    isCloudConnected = snap.val() === true;
+                    setSyncStatus(isCloudConnected ? 'cloud' : 'local');
+                });
+
+                // Escuta o nó principal listaReveillon/
+                const rootRef = ref(db, 'listaReveillon');
+                onValue(rootRef, (snapshot) => {
+                    hasPermissionError = false;
+                    permissionWarning.classList.add('hidden');
+                    const data = snapshot.val() || {};
+                    state.status = data.status || {};
+                    state.customItems = data.customItems || {};
+                    saveLocalCache();
+                    if (isCloudConnected) setSyncStatus('cloud');
+                    render();
+                }, (error) => {
+                    console.error('Erro ao ler Realtime Database:', error);
+                    handlePermissionError(error);
+                    setSyncStatus('local');
+                });
+            } catch (err) {
+                console.error('Falha ao inicializar Firebase:', err);
+                setSyncStatus('local');
+            }
+        }
+
+        // =========================================================================
+        // 5. OPERAÇÕES DE ESCRITA (RTDB + Fallback Local)
+        // =========================================================================
+        function updateItemStatus(itemId, checked, buyer) {
+            const payload = {
+                checked: !!checked,
+                buyer: buyer ? buyer.trim() : null,
+                updatedAt: Date.now()
+            };
+
+            // Atualiza imediatamente na tela e no cache local
+            state.status[itemId] = payload;
+            saveLocalCache();
+            render();
+
+            // Envia para listaReveillon/status/{itemId}
+            if (db && !hasPermissionError) {
+                set(ref(db, `listaReveillon/status/${itemId}`), payload).catch((err) => {
+                    console.error('Erro ao salvar status no RTDB:', err);
+                    handlePermissionError(err);
+                });
+            }
+        }
+
+        function toggleItem(itemId) {
+            const current = state.status[itemId] || { checked: false, buyer: null };
+            if (current.checked) {
+                // Ao desmarcar, limpa o comprador automaticamente
+                updateItemStatus(itemId, false, null);
+            } else {
+                updateItemStatus(itemId, true, current.buyer || null);
+            }
+        }
+
+        function setItemBuyer(itemId, buyerName) {
+            const clean = (buyerName || '').trim();
+            if (clean) {
+                // Ao atribuir comprador, marca como comprado automaticamente
+                updateItemStatus(itemId, true, clean);
+                showToast(`Atribuído a ${clean}!`);
+            } else {
+                const current = state.status[itemId] || { checked: false, buyer: null };
+                updateItemStatus(itemId, current.checked, null);
+                showToast('Comprador removido.');
+            }
+        }
+
+        function addCustomItem(category, name, qty, obs) {
+            const customId = 'custom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            const newItem = {
+                id: customId,
+                category,
+                name: name.trim(),
+                qty: qty.trim(),
+                obs: obs.trim()
+            };
+
+            state.customItems[customId] = newItem;
+            uiState.collapsed[category] = false;
+            saveLocalCache();
+            render();
+            showToast('Item adicionado à lista!');
+
+            if (db && !hasPermissionError) {
+                set(ref(db, `listaReveillon/customItems/${customId}`), newItem).catch((err) => {
+                    console.error('Erro ao adicionar item extra no RTDB:', err);
+                    handlePermissionError(err);
+                });
+            }
+        }
+
+        function removeCustomItem(customId) {
+            delete state.customItems[customId];
+            delete state.status[customId];
+            saveLocalCache();
+            render();
+            showToast('Item extra removido.');
+
+            if (db && !hasPermissionError) {
+                const updates = {};
+                updates[`listaReveillon/customItems/${customId}`] = null;
+                updates[`listaReveillon/status/${customId}`] = null;
+                update(ref(db), updates).catch((err) => {
+                    console.error('Erro ao remover item extra no RTDB:', err);
+                    handlePermissionError(err);
+                });
+            }
+        }
+
+        function resetAllChecks() {
+            state.status = {};
+            uiState.personFilter = '';
+            saveLocalCache();
+            render();
+            showToast('Todas as marcações foram limpas.');
+
+            if (db && !hasPermissionError) {
+                remove(ref(db, 'listaReveillon/status')).catch((err) => {
+                    console.error('Erro ao limpar marcações no RTDB:', err);
+                    handlePermissionError(err);
+                });
+            }
+        }
+
+        // =========================================================================
+        // 6. RENDERIZAÇÃO DA INTERFACE
+        // =========================================================================
+        function getAllItems() {
+            const customList = Object.values(state.customItems || {}).map(item => ({
+                ...item,
+                isCustom: true
+            }));
+            return [...DEFAULT_ITEMS, ...customList];
+        }
+
+        function normalizeText(str) {
+            return (str || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '');
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function getBuyerCounts() {
+            const counts = {};
+            const validIds = new Set(getAllItems().map(i => i.id));
+            Object.entries(state.status || {}).forEach(([itemId, info]) => {
+                if (validIds.has(itemId) && info && info.buyer && info.buyer.trim()) {
+                    const clean = info.buyer.trim();
+                    counts[clean] = (counts[clean] || 0) + 1;
+                }
+            });
+            return Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+        }
+
+        function renderPersonFilter() {
+            const buyerEntries = getBuyerCounts();
+            if (buyerEntries.length === 0) {
+                personFilterBar.classList.add('hidden');
+                uiState.personFilter = '';
+                return;
+            }
+
+            if (uiState.personFilter && !buyerEntries.some(([name]) => name === uiState.personFilter)) {
+                uiState.personFilter = '';
+            }
+
+            personFilterBar.classList.remove('hidden');
+            personFilterChips.innerHTML = '';
+
+            // Chip "Todos"
+            const allBtn = document.createElement('button');
+            allBtn.type = 'button';
+            allBtn.className = `shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold border transition-all ${
+                uiState.personFilter === ''
+                    ? 'bg-slate-900 text-white border-slate-900'
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+            }`;
+            allBtn.textContent = 'Todos';
+            allBtn.addEventListener('click', () => {
+                uiState.personFilter = '';
+                render();
+            });
+            personFilterChips.appendChild(allBtn);
+
+            // Chips por pessoa/casal
+            buyerEntries.forEach(([name, count]) => {
+                const isSelected = uiState.personFilter === name;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border transition-all ${
+                    isSelected
+                        ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                        : `${getPersonColorClass(name)} hover:opacity-85`
+                }`;
+                btn.innerHTML = `<span>${escapeHtml(name)}</span><span class="opacity-75">(${count})</span>`;
+                btn.addEventListener('click', () => {
+                    uiState.personFilter = isSelected ? '' : name;
+                    render();
+                });
+                personFilterChips.appendChild(btn);
+            });
+        }
+
+        function updateProgress() {
+            const allItems = getAllItems();
+            const total = allItems.length;
+            const doneCount = allItems.filter(item => !!(state.status[item.id] && state.status[item.id].checked)).length;
+            const percent = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+
+            progressLabel.textContent = `${doneCount} de ${total} itens comprados`;
+            progressPercent.textContent = `${percent}%`;
+            progressBar.style.width = `${percent}%`;
+        }
+
+        function render() {
+            updateProgress();
+            renderPersonFilter();
+
+            const allItems = getAllItems();
+            const query = normalizeText(uiState.search.trim());
+            let totalVisibleItems = 0;
+
+            categoriesContainer.innerHTML = '';
+
+            CATEGORIES.forEach(cat => {
+                const catItems = allItems.filter(item => item.category === cat.id);
+                const catTotal = catItems.length;
+                const catDone = catItems.filter(item => !!(state.status[item.id] && state.status[item.id].checked)).length;
+
+                const filteredItems = catItems.filter(item => {
+                    const info = state.status[item.id] || {};
+                    const isChecked = !!info.checked;
+                    const buyer = info.buyer || '';
+                    if (uiState.filter === 'pending' && isChecked) return false;
+                    if (uiState.filter === 'done' && !isChecked) return false;
+                    if (uiState.personFilter && buyer !== uiState.personFilter) return false;
+                    if (query) {
+                        const haystack = normalizeText(`${item.name} ${item.qty} ${item.obs} ${buyer}`);
+                        if (!haystack.includes(query)) return false;
+                    }
+                    return true;
+                });
+
+                if (filteredItems.length === 0) return;
+                totalVisibleItems += filteredItems.length;
+
+                const isCollapsed = !!uiState.collapsed[cat.id] && !query && !uiState.personFilter;
+                const isCatComplete = catTotal > 0 && catDone === catTotal;
+
+                const section = document.createElement('section');
+                section.className = 'bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden';
+
+                const headerBtn = document.createElement('button');
+                headerBtn.type = 'button';
+                headerBtn.className = 'w-full flex items-center justify-between px-4 py-3.5 text-left hover:bg-slate-50 active:bg-slate-100 transition-colors';
+                headerBtn.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="text-lg shrink-0" aria-hidden="true">${cat.icon}</span>
+                        <h2 class="text-sm sm:text-base font-bold text-slate-800 truncate">${cat.title}</h2>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0 ml-2">
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${isCatComplete ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">
+                            ${catDone}/${catTotal}
+                        </span>
+                        <svg class="w-4 h-4 text-slate-400 transition-transform duration-200 ${isCollapsed ? '-rotate-90' : ''}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+                `;
+                headerBtn.addEventListener('click', () => {
+                    uiState.collapsed[cat.id] = !uiState.collapsed[cat.id];
+                    render();
+                });
+
+                section.appendChild(headerBtn);
+
+                if (!isCollapsed) {
+                    const list = document.createElement('ul');
+                    list.className = 'divide-y divide-slate-100 border-t border-slate-100';
+
+                    filteredItems.forEach(item => {
+                        const info = state.status[item.id] || {};
+                        const isChecked = !!info.checked;
+                        const buyer = info.buyer || '';
+
+                        const li = document.createElement('li');
+                        li.className = `group flex items-start gap-3 px-4 py-3.5 cursor-pointer select-none transition-colors active:bg-slate-100 ${isChecked ? 'bg-emerald-50/40' : 'hover:bg-slate-50/80'}`;
+                        li.addEventListener('click', () => toggleItem(item.id));
+
+                        const checkboxHtml = `
+                            <div class="pt-0.5 shrink-0">
+                                <div class="w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all ${
+                                    isChecked
+                                        ? 'bg-emerald-500 border-emerald-500 text-white shadow-xs'
+                                        : 'bg-white border-slate-300 group-hover:border-amber-400'
+                                }">
+                                    ${isChecked ? `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>` : ''}
+                                </div>
+                            </div>
+                        `;
+
+                        const contentHtml = `
+                            <div class="flex-1 min-w-0">
+                                <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                    <span class="text-sm sm:text-[15px] font-semibold leading-snug transition-colors ${
+                                        isChecked ? 'line-through text-slate-400' : 'text-slate-800'
+                                    }">${escapeHtml(item.name)}</span>
+                                    ${item.qty ? `
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold ${
+                                            isChecked
+                                                ? 'bg-slate-100 text-slate-400'
+                                                : 'bg-amber-50 text-amber-800 border border-amber-200/80'
+                                        }">${escapeHtml(item.qty)}</span>
+                                    ` : ''}
+                                </div>
+                                ${item.obs ? `
+                                    <p class="text-xs mt-1 leading-relaxed ${
+                                        isChecked ? 'text-slate-400 line-through' : 'text-slate-500'
+                                    }">${escapeHtml(item.obs)}</p>
+                                ` : ''}
+                            </div>
+                        `;
+
+                        li.innerHTML = checkboxHtml + contentHtml;
+
+                        // Ações à direita: Quem comprou? + Excluir (se item extra)
+                        const actionsWrap = document.createElement('div');
+                        actionsWrap.className = 'flex items-center gap-1 shrink-0 pt-0.5';
+
+                        const buyerBtn = document.createElement('button');
+                        buyerBtn.type = 'button';
+                        buyerBtn.title = buyer ? `Comprado por ${buyer} (toque para alterar)` : 'Indicar quem comprou';
+                        if (buyer) {
+                            buyerBtn.className = `inline-flex items-center gap-1 max-w-[132px] px-2.5 py-1.5 rounded-full text-xs font-semibold border shadow-2xs active:scale-95 transition-all ${getPersonColorClass(buyer)}`;
+                            buyerBtn.innerHTML = `
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                </svg>
+                                <span class="truncate">${escapeHtml(buyer)}</span>
+                            `;
+                        } else {
+                            buyerBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-medium text-slate-400 bg-slate-100/80 hover:bg-slate-200/80 hover:text-slate-600 active:scale-95 transition-all';
+                            buyerBtn.innerHTML = `
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                </svg>
+                                <span>Quem?</span>
+                            `;
+                        }
+                        buyerBtn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            openBuyerModal(item);
+                        });
+                        actionsWrap.appendChild(buyerBtn);
+
+                        if (item.isCustom) {
+                            const delBtn = document.createElement('button');
+                            delBtn.type = 'button';
+                            delBtn.title = 'Remover item extra';
+                            delBtn.setAttribute('aria-label', 'Remover item extra');
+                            delBtn.className = 'shrink-0 p-1.5 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors';
+                            delBtn.innerHTML = `
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                            `;
+                            delBtn.addEventListener('click', (e) => {
+                                e.stopPropagation();
+                                removeCustomItem(item.id);
+                            });
+                            actionsWrap.appendChild(delBtn);
+                        }
+
+                        li.appendChild(actionsWrap);
+                        list.appendChild(li);
+                    });
+
+                    section.appendChild(list);
+                }
+
+                categoriesContainer.appendChild(section);
+            });
+
+            emptyState.classList.toggle('hidden', totalVisibleItems > 0);
+        }
+
+        // =========================================================================
+        // 7. EVENTOS DE INTERFACE (Acordeão, Busca, Filtros, Modais)
+        // =========================================================================
+        const menuToggleBtn = document.getElementById('menu-toggle-btn');
+        const menuContent = document.getElementById('menu-content');
+        const menuChevron = document.getElementById('menu-chevron');
+
+        menuToggleBtn.addEventListener('click', () => {
+            const isHidden = menuContent.classList.toggle('hidden');
+            menuToggleBtn.setAttribute('aria-expanded', String(!isHidden));
+            menuChevron.classList.toggle('rotate-180', !isHidden);
+        });
+
+        searchInput.addEventListener('input', (e) => {
+            uiState.search = e.target.value;
+            clearSearchBtn.classList.toggle('hidden', !uiState.search);
+            render();
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            uiState.search = '';
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            searchInput.focus();
+            render();
+        });
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                uiState.filter = btn.dataset.filter;
+                filterBtns.forEach(b => {
+                    const active = b.dataset.filter === uiState.filter;
+                    b.className = active
+                        ? 'filter-btn flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm'
+                        : 'filter-btn flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900';
+                });
+                render();
+            });
+        });
+
+        document.getElementById('reset-filters-btn').addEventListener('click', () => {
+            uiState.search = '';
+            uiState.filter = 'all';
+            uiState.personFilter = '';
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            filterBtns.forEach(b => {
+                const active = b.dataset.filter === 'all';
+                b.className = active
+                    ? 'filter-btn flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm'
+                    : 'filter-btn flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900';
+            });
+            render();
+        });
+
+        // Modal: Quem Comprou?
+        const buyerModal = document.getElementById('buyer-modal');
+        const buyerModalItemName = document.getElementById('buyer-modal-item-name');
+        const buyerQuickChips = document.getElementById('buyer-quick-chips');
+        const buyerForm = document.getElementById('buyer-form');
+        const buyerNameInput = document.getElementById('buyer-name-input');
+        const clearBuyerBtn = document.getElementById('clear-buyer-btn');
+
+        function openBuyerModal(item) {
+            activeBuyerItemId = item.id;
+            const currentBuyer = (state.status[item.id] && state.status[item.id].buyer) || '';
+            buyerModalItemName.textContent = item.qty ? `${item.name} (${item.qty})` : item.name;
+            buyerNameInput.value = SUGGESTED_BUYERS.includes(currentBuyer) ? '' : currentBuyer;
+            clearBuyerBtn.classList.toggle('hidden', !currentBuyer);
+
+            // Combina os 6 nomes pré-sugeridos com quaisquer outros nomes customizados já usados
+            const usedNames = getBuyerCounts().map(([name]) => name);
+            const extraNames = usedNames.filter(n => !SUGGESTED_BUYERS.includes(n));
+            const allOptions = [...SUGGESTED_BUYERS, ...extraNames];
+
+            buyerQuickChips.innerHTML = '';
+            allOptions.forEach(name => {
+                const isCurrent = name === currentBuyer;
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = `px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border text-center truncate transition-all active:scale-95 ${
+                    isCurrent
+                        ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                        : `${getPersonColorClass(name)} hover:opacity-85`
+                }`;
+                chip.textContent = name;
+                chip.addEventListener('click', () => {
+                    setItemBuyer(activeBuyerItemId, name);
+                    closeBuyerModal();
+                });
+                buyerQuickChips.appendChild(chip);
+            });
+
+            buyerModal.classList.remove('hidden');
+        }
+
+        function closeBuyerModal() {
+            buyerModal.classList.add('hidden');
+            activeBuyerItemId = null;
+            buyerForm.reset();
+        }
+
+        document.getElementById('close-buyer-modal-btn').addEventListener('click', closeBuyerModal);
+        document.getElementById('cancel-buyer-modal-btn').addEventListener('click', closeBuyerModal);
+        buyerModal.addEventListener('click', (e) => {
+            if (e.target === buyerModal) closeBuyerModal();
+        });
+
+        clearBuyerBtn.addEventListener('click', () => {
+            if (activeBuyerItemId) {
+                setItemBuyer(activeBuyerItemId, '');
+            }
+            closeBuyerModal();
+        });
+
+        buyerForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!activeBuyerItemId) return;
+            const typed = buyerNameInput.value.trim();
+            if (!typed) {
+                closeBuyerModal();
+                return;
+            }
+            setItemBuyer(activeBuyerItemId, typed);
+            closeBuyerModal();
+        });
+
+        // Modal: Adicionar Item Extra
+        const addModal = document.getElementById('add-modal');
+        const addForm = document.getElementById('add-item-form');
+        const categorySelect = document.getElementById('new-item-category');
+
+        CATEGORIES.forEach(cat => {
+            const opt = document.createElement('option');
+            opt.value = cat.id;
+            opt.textContent = `${cat.icon} ${cat.title}`;
+            categorySelect.appendChild(opt);
+        });
+
+        function closeAddModal() {
+            addModal.classList.add('hidden');
+            addForm.reset();
+        }
+
+        document.getElementById('open-add-modal-btn').addEventListener('click', () => {
+            addModal.classList.remove('hidden');
+            document.getElementById('new-item-name').focus();
+        });
+        document.getElementById('close-add-modal-btn').addEventListener('click', closeAddModal);
+        document.getElementById('cancel-add-modal-btn').addEventListener('click', closeAddModal);
+        addModal.addEventListener('click', (e) => {
+            if (e.target === addModal) closeAddModal();
+        });
+
+        addForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const cat = categorySelect.value;
+            const name = document.getElementById('new-item-name').value;
+            const qty = document.getElementById('new-item-qty').value;
+            const obs = document.getElementById('new-item-obs').value;
+            if (!name.trim()) return;
+            addCustomItem(cat, name, qty, obs);
+            closeAddModal();
+        });
+
+        // Modal: Desmarcar Tudo
+        const resetModal = document.getElementById('reset-modal');
+        function closeResetModal() {
+            resetModal.classList.add('hidden');
+        }
+
+        document.getElementById('open-reset-modal-btn').addEventListener('click', () => {
+            resetModal.classList.remove('hidden');
+        });
+        document.getElementById('cancel-reset-btn').addEventListener('click', closeResetModal);
+        resetModal.addEventListener('click', (e) => {
+            if (e.target === resetModal) closeResetModal();
+        });
+        document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+            resetAllChecks();
+            closeResetModal();
+        });
+
+        // =========================================================================
+        // 8. INICIALIZAÇÃO
+        // =========================================================================
+        loadLocalCache();
+        render();
+        initRealtimeDatabase();
+    </script>
+</body>
+</html>
