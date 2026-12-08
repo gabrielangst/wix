@@ -532,7 +532,7 @@
 
         <aside class="sidebar">
             <div class="brand">
-                <span>📊</span> Finanças v. 2.1.1
+                <span>📊</span> Finanças v. 2.1.2
             </div>
             <nav>
                 <ul id="main-menu">
@@ -5961,8 +5961,21 @@ Você tem certeza que quer excluir ela? Essa ação é irreversível`)) return; 
         // ==========================================
         // LÓGICA DE DÍVIDAS TEMPORÁRIAS
         // ==========================================
+        window.atualizarAlertaDividasTemp = (dividas) => {
+            const temAberta = (dividas || []).some(d => d.status !== 'quitada');
+            const btnMenu = document.querySelector('button[data-target="view-dividas-temp"]');
+            
+            if (btnMenu) {
+                btnMenu.classList.toggle('alerta-vermelho', temAberta);
+            }
+        };
+
         window.renderizarDividasTemporarias = async () => {
             const dividas = await DB.getDividasTemp();
+            
+            // Atualiza a bolinha no menu lateral antes de qualquer return
+            window.atualizarAlertaDividasTemp(dividas);
+
             const grid = document.getElementById('grid-dividas-temp');
             grid.innerHTML = '';
             
