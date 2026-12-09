@@ -401,7 +401,7 @@
 
   <!-- Nova barra no topo -->
   <header class="top-bar" id="appHeader">
-    <h1>Despesas e Anotações v2.8</h1>
+    <h1>Despesas e Anotações v2.8.1</h1>
     <button onclick="toggleMenu()" style="background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer; padding: 0 5px;">⋮</button>
     
     <div class="menu-dropdown" id="topMenu">
@@ -706,35 +706,38 @@
       appId: "1:505571142443:web:dce83080279e01927cb36e"
     };
 
-    firebase.initializeApp(firebaseConfig);
+    let auth = null;
+    let dbFirebase = null;
 
-    const auth = firebase.auth();
-
-    // Apenas monitora e loga no console se deu certo
-    auth.onAuthStateChanged((user) => {
-      if (user) {
-        console.log("Logado como:", user.email);
+    if (typeof firebase !== 'undefined') {
+      try {
+        firebase.initializeApp(firebaseConfig);
+        auth = firebase.auth();
+        dbFirebase = firebase.firestore();
+      } catch (err) {
+        console.warn("Firebase indisponível offline:", err);
       }
-    });
+    }
 
     function fecharLoginModal() {
       document.getElementById('loginModal').classList.remove('active');
     }
 
     function fazerLogin() {
+      if (!auth) {
+        alert("Você está offline. Conecte-se à internet para fazer login.");
+        return;
+      }
       const email = document.getElementById('loginEmail').value.trim();
       const password = document.getElementById('loginPassword').value.trim();
-      
+
       if (email && password) {
         auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+          .then(() => auth.signInWithEmailAndPassword(email, password))
           .then(() => {
-            return auth.signInWithEmailAndPassword(email, password);
-          })
-          .then(() => {
-            // Salva o e-mail para pré-preenchimento futuro
             localStorage.setItem('last_user_email', email);
             fecharLoginModal();
-            openComprasModal(); 
+            openComprasModal();
           })
           .catch((error) => {
             alert("Erro ao conectar: " + error.message);
@@ -743,9 +746,6 @@
         alert("Por favor, preencha o e-mail e a senha.");
       }
     }
-
-    const dbFirebase = firebase.firestore();
-
 
     let categories = []; // Agora armazena objetos: {nome, ordem, temValores}
     let currentCategory = ''; 
@@ -1477,6 +1477,10 @@
     // --- BACKUP NA NUVEM (FIRESTORE) ---
     // Função auxiliar para garantir que o usuário está logado antes do backup
     function checkAuthForBackup() {
+      if (!auth || !dbFirebase || !navigator.onLine) {
+        alert("Backup na nuvem exige conexão com a internet.");
+        return false;
+      }
       if (!auth.currentUser) {
         document.getElementById('categoryModal').classList.remove('active');
         document.getElementById('loginModal').classList.add('active');
@@ -1924,11 +1928,15 @@
     // Variável para aguardar a checagem inicial do Firebase
     let authInitialized = false;
     const authReady = new Promise((resolve) => {
+      if (!auth) {
+        authInitialized = true;
+        resolve(null);
+        return;
+      }
       auth.onAuthStateChanged((user) => {
         authInitialized = true;
         if (user) {
           console.log("Logado como:", user.email);
-          // Pré-preenche o e-mail no formulário para logins futuros
           if (document.getElementById('loginEmail')) {
             document.getElementById('loginEmail').value = user.email;
           }
@@ -1937,18 +1945,20 @@
       });
     });
 
-    // Abertura do modal aguardando a autenticação se necessário
+    //abertura do modal aguardando login se necessário
     async function openComprasModal() {
       document.getElementById('topMenu').style.display = 'none';
-      
-      // Se ainda estiver checando o estado inicial, aguarda
+
+      if (!auth || !dbFirebase) {
+        alert("A Lista de Compras sincronizada precisa de internet no primeiro carregamento.");
+        return;
+      }
+
       if (!authInitialized) {
         await authReady;
       }
 
-      // Verifica se o usuário NÃO está logado
       if (!auth.currentUser) {
-        // Carrega último e-mail salvo se houver
         const savedEmail = localStorage.getItem('last_user_email');
         if (savedEmail && document.getElementById('loginEmail')) {
           document.getElementById('loginEmail').value = savedEmail;
@@ -1957,8 +1967,7 @@
         return;
       }
 
-      // Se logado, segue o fluxo normal
-      initComprasData(); 
+      initComprasData();
       document.getElementById('searchCompras').value = '';
       document.getElementById('filterUnchecked').checked = false;
       document.getElementById('comprasModal').classList.add('active');
@@ -2226,15 +2235,12 @@
     }
 
     function fazerLogout() {
-      // Fecha o menu suspenso
       document.getElementById('topMenu').style.display = 'none';
 
-      // Verifica se existe um usuário logado
-      if (auth.currentUser) {
+      if (auth && auth.currentUser) {
         if (confirm("Tem certeza que deseja sair da sua conta?")) {
           auth.signOut().then(() => {
             alert("Você foi desconectado com sucesso.");
-            // Opcional: Se a lista de compras estiver aberta, podemos fechá-la
             closeComprasModal();
           }).catch((error) => {
             alert("Erro ao tentar sair: " + error.message);
