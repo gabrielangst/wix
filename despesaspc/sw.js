@@ -1,4 +1,4 @@
-const CACHE_NAME = 'financas-cache-v212';
+const CACHE_NAME = 'financas-cache-v213';
 const urlsToCache = [
   './',
   './index.html',
