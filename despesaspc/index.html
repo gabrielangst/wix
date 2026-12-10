@@ -1,4 +1,4 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
@@ -532,7 +532,7 @@
 
         <aside class="sidebar">
             <div class="brand">
-                <span>📊</span> Finanças v. 2.1.2
+                <span>📊</span> Finanças 2.1.2 (G)
             </div>
             <nav>
                 <ul id="main-menu">
@@ -4431,12 +4431,22 @@ Você tem certeza que quer excluir ela? Essa ação é irreversível`)) return; 
                 // --- AQUI ESTÁ O BOTÃO DE EDITAR ADICIONADO ---
                 const htmlDespesas = (pData.despesas && pData.despesas.length > 0) ? pData.despesas.map(d => {
                     totalDespesas += d.valor;
-                    return `<li style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border-color); font-size: 0.9rem;">
+                    const estiloPago = d.pago 
+                        ? 'background-color: #e0f2fe; border-radius: 6px;' 
+                        : '';
+
+                    return `<li style="display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--border-color); font-size: 0.9rem; transition: background-color 0.2s; ${estiloPago}">
                                 <span>${d.desc}</span>
-                                <div style="display: flex; align-items: center; gap: 4px;">
-                                    <strong class="text-danger" style="margin-right: 8px;">R$ ${formatarReal(d.valor)}</strong>
-                                    <button class="text-muted" style="background: none; border: none; cursor: pointer;" onclick="abrirModalEditarItem('tercos', '${dadosAno.ano}', '${pessoa}', '${d.id}')" title="Editar">✏️</button>
-                                    <button class="text-danger" style="background: none; border: none; cursor: pointer;" onclick="excluirDespesaTerco('${dadosAno.ano}', '${pessoa}', '${d.id}')" title="Excluir">✖</button>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <strong class="text-danger">R$ ${formatarReal(d.valor)}</strong>
+                                    <label style="display: flex; align-items: center; gap: 4px; cursor: pointer; margin: 0; font-size: 0.8rem; font-weight: 600; color: ${d.pago ? 'var(--sidebar-active)' : 'var(--text-muted)'}; user-select: none;">
+                                        <input type="checkbox" ${d.pago ? 'checked' : ''} onchange="togglePagoTerco('${dadosAno.ano}', '${pessoa}', '${d.id}')" style="width: 15px; height: 15px; cursor: pointer; accent-color: var(--sidebar-active);">
+                                        Pago
+                                    </label>
+                                    <div style="display: flex; align-items: center; gap: 4px;">
+                                        <button class="text-muted" style="background: none; border: none; cursor: pointer;" onclick="abrirModalEditarItem('tercos', '${dadosAno.ano}', '${pessoa}', '${d.id}')" title="Editar">✏️</button>
+                                        <button class="text-danger" style="background: none; border: none; cursor: pointer;" onclick="excluirDespesaTerco('${dadosAno.ano}', '${pessoa}', '${d.id}')" title="Excluir">✖</button>
+                                    </div>
                                 </div>
                             </li>`;
                 }).join('') : '<li class="text-muted" style="font-size: 0.85rem; padding: 4px 0;">Nenhuma despesa registrada.</li>';
@@ -4558,6 +4568,20 @@ Você tem certeza que quer excluir ela? Essa ação é irreversível`)) return; 
             }
         };
 
+        window.togglePagoTerco = async (ano, pessoa, idDespesa) => {
+            const tercos = await DB.getTercos();
+            const t = tercos.find(x => x.ano === ano);
+            
+            if (t && t[pessoa] && t[pessoa].despesas) {
+                const item = t[pessoa].despesas.find(d => d.id === idDespesa);
+                if (item) {
+                    item.pago = !item.pago;
+                    await DB.setTercos(tercos);
+                    await renderizarTercos();
+                }
+            }
+        };
+
         // ==========================================
         // LÓGICA DE GERENCIAMENTO DE 13º SALÁRIO
         // ==========================================
@@ -4646,12 +4670,22 @@ Você tem certeza que quer excluir ela? Essa ação é irreversível`)) return; 
             // --- AQUI ESTÃO OS BOTÕES DE EDITAR ADICIONADOS (Débitos) ---
             const htmlDebitos = (d.debitos && d.debitos.length > 0) ? d.debitos.map(deb => {
                 totalDebitos += deb.valor;
-                return `<li style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border-color); font-size: 0.95rem;">
+                const estiloPago = deb.pago 
+                    ? 'background-color: #e0f2fe; border-radius: 6px;' 
+                    : '';
+
+                return `<li style="display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--border-color); font-size: 0.95rem; transition: background-color 0.2s; ${estiloPago}">
                             <span>${deb.desc}</span>
-                            <div style="display: flex; align-items: center; gap: 4px;">
-                                <strong class="text-danger" style="margin-right: 8px;">R$ ${formatarReal(deb.valor)}</strong> 
-                                <button class="text-muted" style="background: none; border: none; cursor: pointer;" onclick="abrirModalEditarItem('decimo', '${d.ano}', 'debito', '${deb.id}')" title="Editar">✏️</button>
-                                <button class="text-danger" style="background: none; border: none; cursor: pointer;" onclick="excluirItemDecimo('${d.ano}', 'debito', '${deb.id}')" title="Excluir">✖</button>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <strong class="text-danger">R$ ${formatarReal(deb.valor)}</strong> 
+                                <label style="display: flex; align-items: center; gap: 4px; cursor: pointer; margin: 0; font-size: 0.8rem; font-weight: 600; color: ${deb.pago ? 'var(--sidebar-active)' : 'var(--text-muted)'}; user-select: none;">
+                                    <input type="checkbox" ${deb.pago ? 'checked' : ''} onchange="togglePagoDecimo('${d.ano}', '${deb.id}')" style="width: 15px; height: 15px; cursor: pointer; accent-color: var(--sidebar-active);">
+                                    Pago
+                                </label>
+                                <div style="display: flex; align-items: center; gap: 4px;">
+                                    <button class="text-muted" style="background: none; border: none; cursor: pointer;" onclick="abrirModalEditarItem('decimo', '${d.ano}', 'debito', '${deb.id}')" title="Editar">✏️</button>
+                                    <button class="text-danger" style="background: none; border: none; cursor: pointer;" onclick="excluirItemDecimo('${d.ano}', 'debito', '${deb.id}')" title="Excluir">✖</button>
+                                </div>
                             </div>
                         </li>`;
             }).join('') : '<li class="text-muted" style="font-size: 0.85rem; padding: 4px 0;">Nenhum débito registrado.</li>';
@@ -4783,6 +4817,20 @@ Você tem certeza que quer excluir ela? Essa ação é irreversível`)) return; 
                 d[arrDestino] = d[arrDestino].filter(item => item.id !== idItem);
                 await DB.setDecimo(decimos);
                 await renderizarDecimo();
+            }
+        };
+
+        window.togglePagoDecimo = async (ano, idItem) => {
+            const decimos = await DB.getDecimo();
+            const d = decimos.find(x => x.ano === ano);
+            
+            if (d && d.debitos) {
+                const item = d.debitos.find(deb => deb.id === idItem);
+                if (item) {
+                    item.pago = !item.pago;
+                    await DB.setDecimo(decimos);
+                    await renderizarDecimo();
+                }
             }
         };
 
@@ -5961,21 +6009,8 @@ Você tem certeza que quer excluir ela? Essa ação é irreversível`)) return; 
         // ==========================================
         // LÓGICA DE DÍVIDAS TEMPORÁRIAS
         // ==========================================
-        window.atualizarAlertaDividasTemp = (dividas) => {
-            const temAberta = (dividas || []).some(d => d.status !== 'quitada');
-            const btnMenu = document.querySelector('button[data-target="view-dividas-temp"]');
-            
-            if (btnMenu) {
-                btnMenu.classList.toggle('alerta-vermelho', temAberta);
-            }
-        };
-
         window.renderizarDividasTemporarias = async () => {
             const dividas = await DB.getDividasTemp();
-            
-            // Atualiza a bolinha no menu lateral antes de qualquer return
-            window.atualizarAlertaDividasTemp(dividas);
-
             const grid = document.getElementById('grid-dividas-temp');
             grid.innerHTML = '';
             
